@@ -78,3 +78,48 @@ body {
   background: rgba(124, 58, 237, 0.35);
   color: #FFFFFF;
 }
+
+/* Light Mode Overrides */
+html.light {
+  color-scheme: light;
+}
+
+html.light body,
+html.light .bg-\[\#080B11\],
+html.light .bg-\[\#090D15\],
+html.light .bg-\[\#080B12\] {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light .surface-card,
+html.light .surface-elevated {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .text-white {
+  color: #0F172A !important;
+}
+
+html.light .text-slate-200,
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .hairline-b {
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .hairline-r {
+  border-right-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .hairline-t {
+  border-top-color: rgba(15, 23, 42, 0.08) !important;
+}

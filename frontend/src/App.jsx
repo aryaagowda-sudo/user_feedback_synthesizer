@@ -1,7 +1,14 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './layouts/MainLayout';
+import AnalyticsConsentBanner from './components/AnalyticsConsentBanner';
+import {
+  initExternalAnalytics,
+  initWebVitalsReporting,
+  trackPageView,
+} from './services/analyticsIntegrations';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -52,6 +59,7 @@ const Trends = lazy(() => import('./pages/Trends'));
 const Settings = lazy(() => import('./pages/Settings'));
 const MLModelLab = lazy(() => import('./pages/MLModelLab'));
 const HistoricalIntelligence = lazy(() => import('./pages/HistoricalIntelligence'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 function PageLoader() {
   return (
@@ -64,6 +72,40 @@ function PageLoader() {
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState('dashboard');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('feedbackiq_theme') || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    initExternalAnalytics();
+    initWebVitalsReporting();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(currentTab);
+  }, [currentTab]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    } else {
+      root.classList.remove('light');
+      root.classList.add('dark');
+    }
+    try {
+      localStorage.setItem('feedbackiq_theme', theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
   const renderCurrentPage = () => {
     switch (currentTab) {
@@ -85,6 +127,8 @@ export default function App() {
         return <Trends />;
       case 'ml-lab':
         return <MLModelLab onNavigate={(tab) => setCurrentTab(tab)} />;
+      case 'admin':
+        return <AdminDashboard theme={theme} onToggleTheme={toggleTheme} />;
       case 'settings':
         return <Settings />;
       default:
@@ -95,7 +139,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <MainLayout currentTab={currentTab} onTabChange={(tab) => setCurrentTab(tab)}>
+        <MainLayout currentTab={currentTab} onTabChange={(tab) => setCurrentTab(tab)} theme={theme} onToggleTheme={toggleTheme}>
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               {renderCurrentPage()}
@@ -103,7 +147,9 @@ export default function App() {
           </ErrorBoundary>
         </MainLayout>
       </AuthProvider>
+      <AnalyticsConsentBanner />
       <Analytics />
+      <SpeedInsights />
     </ErrorBoundary>
   );
 }

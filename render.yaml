@@ -23,3 +23,15 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: VERCEL_TOKEN
+        sync: false
+      - key: VERCEL_PROJECT_ID
+        sync: false
+      - key: VERCEL_TEAM_ID
+        sync: false
+      - key: UPTIMEROBOT_API_KEY
+        sync: false
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: RATE_LIMIT_MODE
+        value: monitor

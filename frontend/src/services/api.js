@@ -152,4 +152,54 @@ export const api = {
 
   queryHistoricalIntelligence: (analysisId, question) => 
     apiClient.post('/historical-intelligence', { analysis_id: analysisId, question }),
+
+  // ==========================================================
+  // TELEMETRY, ANALYTICS, PERFORMANCE & ADMIN OPS
+  // ==========================================================
+  reportWebVital: (payload) => apiClient.post('/telemetry/vitals', payload),
+  reportPageview: (payload) => apiClient.post('/telemetry/pageview', payload),
+
+  getAdminOverview: (rangeHours = 24, adminKey = '') =>
+    apiClient.get('/admin/overview', {
+      params: { range_hours: rangeHours },
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminAnalytics: (rangeHours = 24, adminKey = '') =>
+    apiClient.get('/admin/analytics', {
+      params: { range_hours: rangeHours },
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminPerformance: (adminKey = '') =>
+    apiClient.get('/admin/performance', {
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminSecurity: (adminKey = '') =>
+    apiClient.get('/admin/security', {
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  updateAdminSecurity: (payload, adminKey = '') =>
+    apiClient.post('/admin/security/config', payload, {
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminApiMonitoring: (rangeHours = 24, adminKey = '') =>
+    apiClient.get('/admin/api-monitoring', {
+      params: { range_hours: rangeHours },
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminVercelResources: (adminKey = '') =>
+    apiClient.get('/admin/vercel-resources', {
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
+
+  getAdminUptime: (probe = true, adminKey = '') =>
+    apiClient.get('/admin/uptime', {
+      params: { probe },
+      headers: adminKey ? { 'X-Admin-Key': adminKey } : {},
+    }),
 };

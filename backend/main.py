@@ -14,10 +14,14 @@ try:
 except Exception as e:
     logger.debug(f"Truststore injection not applied: {e}")
 
-from fastapi import FastAPI
+import time
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routes import router, run_nlp_pipeline_sync
 from backend.api.ml_routes import ml_router
+from backend.api.admin_routes import admin_router
+from backend.services.monitoring_service import monitoring_service
 from backend.database.db import db
 from backend.services.sentiment import sentiment_analyzer
 from backend.services.clustering import semantic_clusterer
@@ -113,14 +117,36 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def security_and_telemetry_middleware(request: Request, call_next):
+    start = time.perf_counter()
+    forwarded_for = request.headers.get("x-forwarded-for", "")
+    client_ip = forwarded_for.split(",")[0].strip() if forwarded_for else (request.client.host if request.client else "unknown")
+    user_agent = request.headers.get("user-agent", "")
+    path = request.url.path
+    query = request.url.query
+
+    decision = monitoring_service.inspect_request(client_ip, request.method, path, query, user_agent)
+    if decision["action"] in ("block", "rate_limit"):
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        monitoring_service.record_request(request.method, path, decision["status_code"], elapsed_ms, client_ip, user_agent)
+        return JSONResponse(status_code=decision["status_code"], content={"detail": decision["reason"]})
+
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    monitoring_service.record_request(request.method, path, response.status_code, elapsed_ms, client_ip, user_agent)
+    return response
+
 # Mount routers at both root and /api prefixes for seamless direct and proxy compatibility
 app.include_router(router)
 app.include_router(router, prefix="/api")
 app.include_router(ml_router)
 app.include_router(ml_router, prefix="/api")
+app.include_router(admin_router)
+app.include_router(admin_router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn
-    host = os.getenv("HOST", "0.0.0.0")
+    host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "8000"))
     uvicorn.run("backend.main:app", host=host, port=port, reload=True)

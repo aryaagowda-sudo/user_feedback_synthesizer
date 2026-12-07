@@ -19,13 +19,15 @@ import {
   User,
   ShieldCheck,
   BrainCircuit,
-  History
+  History,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import AuthModal from '../components/AuthModal';
 
-export default function MainLayout({ currentTab, onTabChange, children }) {
+export default function MainLayout({ currentTab, onTabChange, theme = 'dark', onToggleTheme, children }) {
   const { user, signOut, isConfigured } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -106,6 +108,7 @@ export default function MainLayout({ currentTab, onTabChange, children }) {
     {
       title: 'SYSTEM',
       items: [
+        { id: 'admin', label: 'Admin & Ops', icon: ShieldCheck, badge: 'Monitor' },
         { id: 'settings', label: 'Database & Models', icon: SettingsIcon },
       ]
     }
@@ -216,13 +219,24 @@ export default function MainLayout({ currentTab, onTabChange, children }) {
 
         {/* Bottom Status & Profile */}
         <div className="p-3 hairline-t bg-[#080B12] space-y-2">
-          {/* Active Model Indicator */}
+          {/* Active Model Indicator & Theme Toggle */}
           <div className="px-2.5 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center justify-between text-[11px]">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               <span className="text-slate-400">MiniLM-L6-v2</span>
             </div>
-            <span className="font-mono text-[10px] text-cyan-400 font-medium">NLP AI</span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] text-cyan-400 font-medium">NLP AI</span>
+              {onToggleTheme && (
+                <button
+                  onClick={onToggleTheme}
+                  title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  className="p-1 rounded hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors"
+                >
+                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-400" />}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* User profile / Auth button */}
