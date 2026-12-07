@@ -1,4 +1,5 @@
 import React, { useState, Suspense, lazy } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './layouts/MainLayout';
 
@@ -102,6 +103,7 @@ export default function App() {
           </ErrorBoundary>
         </MainLayout>
       </AuthProvider>
+      <Analytics />
     </ErrorBoundary>
   );
 }
